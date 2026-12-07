@@ -4,12 +4,15 @@ import { pool } from './db.js'
 import { jurnal } from './jurnal.js'
 import statistici from './rute/statistici.js'
 import rutaJurnal from './rute/jurnal.js'
+import auth from './rute/auth.js'
+import { cereToken } from './autentificare.js'
 
 const app = express()
 
 app.use((req, res, next) => {
   console.log(req.method, req.originalUrl)
   next()
+})
 
 app.use(jurnal)
 app.use(cors())
@@ -29,7 +32,6 @@ app.get('/api/destinatii', async (req, res) => {
   res.json(randuri.map(curata))
 })
 
-
 app.get('/api/destinatii/caut', async (req, res) => {
   const oras = req.query.oras ?? ''
 
@@ -45,7 +47,7 @@ app.get('/api/destinatii/caut', async (req, res) => {
   res.json(randuri.map(curata))
 })
 
-app.post('/api/destinatii', async (req, res) => {
+app.post('/api/destinatii', cereToken, async (req, res) => {
   const { oras, tara, zile } = req.body
 
   if (
@@ -70,7 +72,7 @@ app.post('/api/destinatii', async (req, res) => {
   })
 })
 
-app.patch('/api/destinatii/:id', async (req, res) => {
+app.patch('/api/destinatii/:id', cereToken, async (req, res) => {
   const id = Number(req.params.id)
   const { vizitat } = req.body
 
@@ -95,7 +97,7 @@ app.patch('/api/destinatii/:id', async (req, res) => {
   res.json(curata(randuri[0]))
 })
 
-app.delete('/api/destinatii/:id', async (req, res) => {
+app.delete('/api/destinatii/:id', cereToken, async (req, res) => {
   const id = Number(req.params.id)
 
   if (!Number.isInteger(id)) {
@@ -114,6 +116,8 @@ app.delete('/api/destinatii/:id', async (req, res) => {
 app.use('/api/statistici', statistici)
 
 app.use('/api/jurnal', rutaJurnal)
+
+app.use('/api/auth', auth)
 
 const PORT = Number(process.env.PORT) || 3000
 
